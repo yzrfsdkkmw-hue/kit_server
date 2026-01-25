@@ -1,32 +1,23 @@
 from model.loader import load_model
 
-def enrich_ir_with_model(ir):
-    model = load_model()
+def enrich_ir_with_model(ir, text=None):
+    tok, model = load_model()
 
-    for unit in ir:
-        if unit.get("type") != "letter":
-            continue
+    # If you don't yet have the exact prompt/format, keep server working:
+    # return ir unchanged when no text provided.
+    if not text:
+        return ir
 
-        ch = unit["letter"]
-
-        # ---- DAGESH ----
-        if ch in {"ב", "פ", "כ"}:
-            unit["dagesh"] = False
-
-        # ---- SHIN ----
-        if ch == "ש":
-            unit["shin_type"] = "right"
-
-        # ---- ALEF ----
-        if ch == "א":
-            unit["vowel"] = "a"
-
-        # ---- VAV / YOD ----
-        if ch in {"ו", "י"}:
-            unit["is_consonant"] = True
-
-        # ---- FINAL HE ----
-        if ch == "ה":
-            unit["silent"] = False
+    # Minimal safe default: run a seq2seq forward pass without changing IR structure.
+    # Replace this with your real decoding + IR-enrichment logic.
+    try:
+        import torch
+        device = next(model.parameters()).device
+        inputs = tok(text, return_tensors="pt")
+        inputs = {k: v.to(device) for k, v in inputs.items()}
+        with torch.no_grad():
+            _ = model.generate(**inputs, max_new_tokens=64)
+    except Exception:
+        pass
 
     return ir
