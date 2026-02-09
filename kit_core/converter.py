@@ -213,7 +213,7 @@ def ir_to_kit_core(ir):
         # ALEF: vowel + apostrophe (a')
         if ch == "א":
             vowel = unit.get("vowel") or "a"
-            result.append(f"\'{vowel}")
+            result.append(f"{vowel}'")
             last_vowel = vowel
             continue
 
